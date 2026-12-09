@@ -25,7 +25,7 @@ jobs:
           SPEECH_REGION: ${{ secrets.SPEECH_REGION }}
       - name: Generate offline audio samples
         run: |
-          pip install piper-tts
+          pip install piper-tts imageio-ffmpeg
           python -m piper.download_voices it_IT-paola-medium
           python prepare_audio.py
       - run: gradle :app:assembleDebug
