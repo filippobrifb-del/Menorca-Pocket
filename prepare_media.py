@@ -8,13 +8,14 @@ out=pathlib.Path('app/src/main/assets/media');out.mkdir(parents=True,exist_ok=Tr
 s=requests.Session();s.headers['User-Agent']='MenorcaPocket/0.5 (https://github.com/filippobrifb-del/Menorca-Pocket)'
 for i,(name,cat,desc,*_) in enumerate(rows):
  try:
-  data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':name+' Menorca filetype:bitmap','gsrlimit':12,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960},timeout=15).json()
+  query={'Es Castell':'Es Castell Cales Fonts','Cala Mitjana':'Cala Mitjana Menorca beach'}.get(name,name+' Menorca')
+  data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':query+' filetype:bitmap','gsrlimit':35,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960},timeout=15).json()
   for page in sorted(data.get('query',{}).get('pages',{}).values(),key=lambda p:p.get('index',99)):
-   if name.lower().replace("’","'") not in page['title'].lower().replace("’","'"):continue
+   if name.lower().replace("’","'") not in page['title'].lower().replace("’","'") and not (name=='Es Castell' and 'cales fonts' in page['title'].lower()):continue
    info=page['imageinfo'][0];m=info['extmetadata'];lic=m.get('LicenseShortName',{}).get('value','');author=html.unescape(re.sub('<[^>]+>','',m.get('Artist',{}).get('value','')))
    if not author or not (lic.startswith('CC BY') or lic in ('CC0','Public domain')):continue
    im=Image.open(BytesIO(s.get(info.get('thumburl',info['url']),timeout=20).content)).convert('RGB');im.thumbnail((960,960))
-   if im.width<480 or im.width<im.height:continue
+   if im.width<480:continue
    im.save(out/f'{i}.jpg',quality=86)
    (out/f'{i}.txt').write_text(author+' | '+lic+' | '+info['descriptionurl']+' | '+m.get('LicenseUrl',{}).get('value','')+' | Ridimensionata')
    break
