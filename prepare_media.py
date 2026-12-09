@@ -6,14 +6,15 @@ src=next(pathlib.Path('app/src/main/java').rglob('MainActivity.java')).read_text
 rows=re.findall(r'\{"([^"]+)","([^"]+)","([^"]*)","([^"]*)","([^"]*)","([^"]*)"\}',src)
 out=pathlib.Path('app/src/main/assets/media');out.mkdir(parents=True,exist_ok=True)
 s=requests.Session();s.headers['User-Agent']='MenorcaPocket/0.5 (https://github.com/filippobrifb-del/Menorca-Pocket)'
-for i,(name,cat,desc,*_) in enumerate(rows[:9]):
+for i,(name,cat,desc,*_) in enumerate(rows):
  try:
-  data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':name+' Menorca filetype:bitmap','gsrlimit':4,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':640},timeout=15).json()
+  data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':name+' Menorca filetype:bitmap','gsrlimit':12,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960},timeout=15).json()
   for page in sorted(data.get('query',{}).get('pages',{}).values(),key=lambda p:p.get('index',99)):
    if name.lower().replace("’","'") not in page['title'].lower().replace("’","'"):continue
    info=page['imageinfo'][0];m=info['extmetadata'];lic=m.get('LicenseShortName',{}).get('value','');author=html.unescape(re.sub('<[^>]+>','',m.get('Artist',{}).get('value','')))
    if not author or not (lic.startswith('CC BY') or lic in ('CC0','Public domain')):continue
-   im=Image.open(BytesIO(s.get(info.get('thumburl',info['url']),timeout=20).content)).convert('RGB');im.thumbnail((640,640));im.save(out/f'{i}.jpg',quality=85)
+   im=Image.open(BytesIO(s.get(info.get('thumburl',info['url']),timeout=20).content)).convert('RGB');im.thumbnail((960,960));if im.width<480 or im.width<im.height:continue
+   im.save(out/f'{i}.jpg',quality=86)
    (out/f'{i}.txt').write_text(author+' | '+lic+' | '+info['descriptionurl']+' | '+m.get('LicenseUrl',{}).get('value','')+' | Ridimensionata')
    break
  except Exception as e: print('Photo unavailable',name,e)
