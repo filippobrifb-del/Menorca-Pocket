@@ -23,10 +23,10 @@ jobs:
         env:
           SPEECH_KEY: ${{ secrets.SPEECH_KEY }}
           SPEECH_REGION: ${{ secrets.SPEECH_REGION }}
-      - name: Generate offline audio samples
+      - name: Generate offline audio guides
         run: |
           pip install piper-tts imageio-ffmpeg
-          python -m piper.download_voices it_IT-paola-medium
+          python -m piper.download_voices it_IT-paola-medium ca_ES-upc_ona-medium
           python prepare_audio.py
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
