@@ -13,7 +13,8 @@ for i,(name,cat,desc,*_) in enumerate(rows):
    if name.lower().replace("’","'") not in page['title'].lower().replace("’","'"):continue
    info=page['imageinfo'][0];m=info['extmetadata'];lic=m.get('LicenseShortName',{}).get('value','');author=html.unescape(re.sub('<[^>]+>','',m.get('Artist',{}).get('value','')))
    if not author or not (lic.startswith('CC BY') or lic in ('CC0','Public domain')):continue
-   im=Image.open(BytesIO(s.get(info.get('thumburl',info['url']),timeout=20).content)).convert('RGB');im.thumbnail((960,960));if im.width<480 or im.width<im.height:continue
+   im=Image.open(BytesIO(s.get(info.get('thumburl',info['url']),timeout=20).content)).convert('RGB');im.thumbnail((960,960))
+   if im.width<480 or im.width<im.height:continue
    im.save(out/f'{i}.jpg',quality=86)
    (out/f'{i}.txt').write_text(author+' | '+lic+' | '+info['descriptionurl']+' | '+m.get('LicenseUrl',{}).get('value','')+' | Ridimensionata')
    break
