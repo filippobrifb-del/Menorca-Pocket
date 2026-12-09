@@ -1,2 +1,2 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.fbsolutions.menorca'; compileSdk 35; defaultConfig { applicationId 'com.fbsolutions.menorca'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3' } }
+android { namespace 'com.fbsolutions.menorca'; compileSdk 35; defaultConfig { applicationId 'com.fbsolutions.menorca'; minSdk 26; targetSdk 35; versionCode 4; versionName '0.4' } }
