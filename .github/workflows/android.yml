@@ -21,5 +21,5 @@ jobs:
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Menorca-Pocket-0.2
+          name: Menorca-Pocket-0.3
           path: app/build/outputs/apk/debug/app-debug.apk
