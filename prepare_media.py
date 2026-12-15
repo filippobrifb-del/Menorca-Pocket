@@ -33,15 +33,20 @@ for i,(name,cat,desc,*_) in enumerate(rows):
  try:
   terms=[name]+aliases.get(name,[])
   queries=([ 'Es Castell Cales Fonts' ] if name=='Es Castell' else ['Cala Mitjana Menorca beach'] if name=='Cala Mitjana' else [])+[t+' Menorca' for t in terms]
-  if name in preferred: queries=[q+' Menorca' for q in preferred[name]]
+  if name in preferred: queries=[q+' Menorca' for q in preferred[name]]+[t for t in terms]+[t+' Menorca' for t in terms]
+  if name=='Cala Llonga': queries=['Cala Llonga Maó Menorca','Cala Llonga Mahon']
+  if name=='Son Xoriguer': queries=['Platja Son Xoriguer','Playa Son Xoriguer','Son Xoriguer Menorca']
   for query in queries:
-   data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':query+' filetype:bitmap','gsrlimit':35,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960},timeout=20).json()
+   data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':query+' filetype:bitmap','gsrlimit':50,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960},timeout=20).json()
    for page in sorted(data.get('query',{}).get('pages',{}).values(),key=lambda p:p.get('index',99)):
     try:
      title=norm(page['title'])
      if re.search(r'\b(map|maps|mapa|cartina|karte|locator|flag|escudo|coat of arms|plan)\b',title):continue
      if cat=='Spiagge' and re.search(r'\b(far|faro|lighthouse|phare|necropolis|naveta)\b',title):continue
      if name=='Cala Morell' and 'necropolis' in title:continue
+     if name=='Cala Llonga' and re.search(r'\b(mallorca|cala d or|ibiza|eivissa)\b',title):continue
+     if name=='Son Xoriguer' and not re.search(r'\b(platja|playa|beach|plage|strand)\b',title):continue
+     if name=='Llucmaçanes' and 'gegants' in title:continue
      if name=='Son Saura' and re.search(r'\b(nord|north|son parc)\b',title):continue
      if name=='Maó' and not re.search(r'\b(night|noche|nit|nocturn\w*)\b',title):continue
      if name=='Cala Pregonda' and not re.search(r'\b(aerial|aerea|aeri|drone|air)\b',title):continue
