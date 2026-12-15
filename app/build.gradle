@@ -1,2 +1,4 @@
 plugins { id 'com.android.application' }
-android { namespace 'com.fbsolutions.menorca'; compileSdk 35; defaultConfig { applicationId 'com.fbsolutions.menorca'; minSdk 26; targetSdk 35; versionCode 10; versionName '1.0' } }
+android { namespace 'com.fbsolutions.menorca'; compileSdk 35; defaultConfig { applicationId 'com.fbsolutions.menorca'; minSdk 26; targetSdk 35; versionCode 11; versionName '1.1' } }
+
+dependencies { implementation 'com.android.billingclient:billing:8.0.0' }
