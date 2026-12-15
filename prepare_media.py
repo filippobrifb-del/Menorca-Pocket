@@ -28,16 +28,24 @@ aliases={
  'Na Macaret':['Na Macaret','Macaret'], 'Es Caló Blanc':['Calo Blanc Menorca'],
  'Cala en Turqueta':['Cala Turqueta'], 'Macarelleta':['Cala Macarelleta']
 }
+preferred={"Son Bou":["Son Bou beach","Platja de Son Bou"],"Cala Pregonda":["Cala Pregonda aerial","Cala Pregonda vista aérea"],"Naveta des Tudons":["Naveta des Tudons","Naveta d Es Tudons"],"Maó":["Port de Maó night","Mahon harbour night"],"Sant Lluís":["Sant Lluis town","Sant Lluis church"],"Ferreries":["Ferreries town","Ferreries carrer"],"Es Mercadal":["Es Mercadal town","Es Mercadal village"],"Macarelleta":["Cala Macarelleta beach"],"Cala Fustam":["Cala Fustam","Cala Fustam beach"],"Binigaus":["Platja de Binigaus","Binigaus beach"],"Biniparratx":["Cala Biniparratx","Biniparratx beach"],"Binibèquer Nou":["Playa de Binibeca","Platja de Binibèquer"],"Alcaufar":["Cala Alcaufar","Alcaufar beach"],"Son Saura":["Son Saura beach Ciutadella","Platja de Son Saura sud"],"Cala Blanca":["Cala Blanca beach Menorca"],"Son Xoriguer":["Son Xoriguer beach","Platja de Son Xoriguer"],"Cavalleria":["Platja de Cavalleria","Cavalleria beach"],"Algaiarens":["Platja Algaiarens","La Vall beach Menorca"],"Cala Morell":["Cala Morell bay","Cala Morell beach"],"Navetas de Rafal Rubí":["Navetes de Rafal Rubi","Rafal Rubi naveta"],"Necròpolis de Cala Morell":["Necropolis de Cala Morell","Cala Morell necropolis"],"Far de Punta Nati":["Faro de Punta Nati","Punta Nati lighthouse"],"Far de l'Illa de l'Aire":["Punta Prima Illa de l Aire lighthouse","Punta Prima Faro Isla del Aire"],"Far de Sant Carles":["Faro de San Carlos Menorca","Far de Sant Carles"]}
 for i,(name,cat,desc,*_) in enumerate(rows):
  try:
   terms=[name]+aliases.get(name,[])
   queries=([ 'Es Castell Cales Fonts' ] if name=='Es Castell' else ['Cala Mitjana Menorca beach'] if name=='Cala Mitjana' else [])+[t+' Menorca' for t in terms]
+  if name in preferred: queries=[q+' Menorca' for q in preferred[name]]
   for query in queries:
    data=s.get('https://commons.wikimedia.org/w/api.php',params={'action':'query','format':'json','generator':'search','gsrnamespace':6,'gsrsearch':query+' filetype:bitmap','gsrlimit':35,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':960},timeout=20).json()
    for page in sorted(data.get('query',{}).get('pages',{}).values(),key=lambda p:p.get('index',99)):
     try:
      title=norm(page['title'])
-     if not any(norm(t) in title for t in terms):continue
+     if re.search(r'\b(map|maps|mapa|cartina|karte|locator|flag|escudo|coat of arms|plan)\b',title):continue
+     if cat=='Spiagge' and re.search(r'\b(far|faro|lighthouse|phare|necropolis|naveta)\b',title):continue
+     if name=='Cala Morell' and 'necropolis' in title:continue
+     if name=='Son Saura' and re.search(r'\b(nord|north|son parc)\b',title):continue
+     if name=='Maó' and not re.search(r'\b(night|noche|nit|nocturn\w*)\b',title):continue
+     if name=='Cala Pregonda' and not re.search(r'\b(aerial|aerea|aeri|drone|air)\b',title):continue
+     if not any(norm(t) in title for t in terms) and not any(norm(t) in title for t in preferred.get(name,[])):continue
      info=page['imageinfo'][0];m=info['extmetadata'];lic=m.get('LicenseShortName',{}).get('value','');author=html.unescape(re.sub('<[^>]+>','',m.get('Artist',{}).get('value','')))
      if not author or not (lic.startswith('CC BY') or lic in ('CC0','Public domain')):continue
      resp=s.get(info.get('thumburl',info['url']),timeout=25);resp.raise_for_status()
